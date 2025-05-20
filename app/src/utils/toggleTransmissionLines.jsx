@@ -1,3 +1,5 @@
+import { getColor } from "./utils";
+
 // Function to display transmission lines
 export function displayTransmissionLines(
   connected_tl_id,

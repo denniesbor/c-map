@@ -1,29 +1,11 @@
 // utils/substationFilter.js
 export const filterSubstations = (oldData, newData, filterType) => {
-  console.log("filterSubstations called with:", {
-    oldDataLength: oldData?.length,
-    newDataLength: newData?.length,
-    filterType
-  });
   
   if (!oldData || !newData) {
     console.log("Missing data, returning early");
     return oldData || newData || [];
   }
-  
-  // Check data types
-  console.log("Data types:", {
-    oldDataType: Array.isArray(oldData) ? "array" : typeof oldData,
-    newDataType: Array.isArray(newData) ? "array" : typeof newData
-  });
-  
-  // Sample items and their ID types
-  console.log("Sample data types:", {
-    oldFirstID: oldData[0]?.SS_ID, 
-    oldFirstIDType: typeof oldData[0]?.SS_ID,
-    newFirstID: newData[0]?.SS_ID,
-    newFirstIDType: typeof newData[0]?.SS_ID
-  });
+
   
   // Create lookups for faster comparison, converting IDs to strings for consistency
   const oldLookup = {};
@@ -48,13 +30,6 @@ export const filterSubstations = (oldData, newData, filterType) => {
     }
   });
   
-  console.log("Lookup objects created:", {
-    oldLookupSize: Object.keys(oldLookup).length,
-    oldItemsProcessed,
-    newLookupSize: Object.keys(newLookup).length,
-    newItemsProcessed
-  });
-  
   // Check for lookup issues
   if (oldItemsProcessed !== oldData.length) {
     console.warn(`Some oldData items skipped: ${oldData.length - oldItemsProcessed} items`);
@@ -72,7 +47,6 @@ export const filterSubstations = (oldData, newData, filterType) => {
   
   // Find matches and distinct items
   const matchCount = Object.keys(oldLookup).filter(id => newLookup[id]).length;
-  console.log(`Found ${matchCount} matching substations between datasets`);
   
   let result;
   
@@ -83,7 +57,7 @@ export const filterSubstations = (oldData, newData, filterType) => {
         if (!item || item.SS_ID === undefined) return false;
         return !newLookup[String(item.SS_ID)];
       });
-      console.log(`'oldOnly' filter returned ${result.length} substations`);
+
       return result;
       
     case 'newOnly':
@@ -92,7 +66,7 @@ export const filterSubstations = (oldData, newData, filterType) => {
         if (!item || item.SS_ID === undefined) return false;
         return !oldLookup[String(item.SS_ID)];
       });
-      console.log(`'newOnly' filter returned ${result.length} substations`);
+
       return result;
       
     case 'updated':
@@ -101,7 +75,7 @@ export const filterSubstations = (oldData, newData, filterType) => {
         if (!item || item.SS_ID === undefined) return false;
         return oldLookup[String(item.SS_ID)];
       });
-      console.log(`'updated' filter returned ${result.length} substations`);
+
       return result;
       
     case 'all':
@@ -118,7 +92,6 @@ export const filterSubstations = (oldData, newData, filterType) => {
         }
       });
       
-      console.log(`'all' filter returned ${allResult.length} substations (${newData.length} from new + ${uniqueOldItemsAdded} unique from old)`);
       return allResult;
   }
 };

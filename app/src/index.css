@@ -605,3 +605,44 @@ button:disabled {
 .filter-options input {
   margin-right: 5px;
 }
+
+/*Controls component styling */
+
+.disabled-control {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.login-required {
+  font-size: 0.85em;
+  color: #f44336;
+  font-style: italic;
+  margin-left: 5px;
+}
+
+#controls input[type="checkbox"]:disabled {
+  cursor: not-allowed;
+}
+
+#controls label {
+  margin-bottom: 10px;
+  display: block;
+}
+
+#controls select {
+  margin-bottom: 15px;
+  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+}
+
+.filter-section {
+  margin-top: 20px;
+  border-top: 1px solid #eee;
+  padding-top: 15px;
+}
+
+.filter-section h4 {
+  margin-top: 0;
+  margin-bottom: 10px;
+} 

@@ -1,18 +1,15 @@
 import React, { useEffect, useContext, useState } from "react";
 import { AppContext } from "../contexts/contextAPI";
 import { updateMapCenter } from "../utils/updateMapCenter";
-// import { getMarkers } from "../utils/getMarkers";
 import { toggleTransmissionLines } from "../utils/toggleTransmissionLines";
 import SubstationFilter from "./SubstationFilter";
+import { getCurrentUser } from "../services/authService";
 
 /**
  * Controls component that handles the selection and interaction of regions, substations, and toggling of transmission lines.
  *
  * @component
  * @returns {JSX.Element} Controls component.
- */
-/**
- * Controls component that handles the user interface for selecting regions, substations, and toggling options.
  */
 const Controls = () => {
   /**
@@ -33,12 +30,18 @@ const Controls = () => {
     setEditSubstationMarkers,
     toggleLinesChecked,
     setToggleLinesChecked,
+    isLoggedIn,
+    markers,
+    setMarkers
   } = useContext(AppContext);
 
   /**
    * State to track if the component has been initialized.
    */
   const [isInitialized, setIsInitialized] = useState(false);
+  
+  // State to track login status locally
+  const [isUserLoggedIn, setIsUserLoggedIn] = useState(false);
 
   /**
    * useEffect hook to initialize the component when data is available and it hasn't been initialized yet.
@@ -50,15 +53,35 @@ const Controls = () => {
     }
   }, [data, isInitialized]);
 
+  // Check login status on component mount
   useEffect(() => {
-  // Only run if data changes and we're already initialized
-  if (data && isInitialized) {
-    console.log("Controls: Data changed after initialization, repopulating dropdowns");
-    // Preserve the current selections if possible
-    populateRegions(selectedRegion, selectedSubstation?.SS_ID);
-    populateValidationDropdown();
-  }
-    }, [data]); // Only depend on data changes
+    const checkLoginStatus = () => {
+      const currentUser = getCurrentUser();
+      setIsUserLoggedIn(!!currentUser && !!currentUser.access);
+    };
+    
+    checkLoginStatus();
+    
+    // Set up an interval to check login status periodically
+    const interval = setInterval(checkLoginStatus, 30000); // Check every 30 seconds
+    
+    return () => clearInterval(interval);
+  }, []);
+  
+  // Update based on isLoggedIn from context if it changes
+  useEffect(() => {
+    setIsUserLoggedIn(isLoggedIn);
+  }, [isLoggedIn]);
+
+  useEffect(() => {
+    // Only run if data changes and we're already initialized
+    if (data && isInitialized) {
+      // // console.log("Controls: Data changed after initialization, repopulating dropdowns");
+      // Preserve the current selections if possible
+      populateRegions(selectedRegion, selectedSubstation?.SS_ID);
+      populateValidationDropdown();
+    }
+  }, [data]); // Only depend on data changes
 
   useEffect(() => {
     // Set default checkbox states
@@ -83,9 +106,10 @@ const Controls = () => {
       allTransmissionLines && 
       toggleLinesChecked &&
       selectedSubstation.connected_tl_id && 
-      Array.isArray(selectedSubstation.connected_tl_id)
+      Array.isArray(selectedSubstation.connected_tl_id) &&
+      isUserLoggedIn // Only show transmission lines if user is logged in
     ) {
-      console.log("Showing transmission lines for initial substation");
+      // console.log("Showing transmission lines for initial substation");
       toggleTransmissionLines(
         selectedSubstation.connected_tl_id,
         transmissionLinesLayer,
@@ -95,8 +119,7 @@ const Controls = () => {
         setTransmissionLinesLayer
       );
     }
-  }, [selectedSubstation, mapInstance, allTransmissionLines]);
-
+  }, [selectedSubstation, mapInstance, allTransmissionLines, isUserLoggedIn]);
 
   /**
    * Updates the URL with the provided parameters.
@@ -140,6 +163,8 @@ const Controls = () => {
     defaultSubstationId = null
   ) => {
     const regionDropdown = document.getElementById("regionDropdown");
+    if (!regionDropdown) return; // Guard against null element
+
     regionDropdown.innerHTML = ""; // Clear existing options
     const regions = [...new Set(data.map((item) => item.REGION))];
     regions.forEach((region) => {
@@ -164,54 +189,56 @@ const Controls = () => {
    * @param {string} selectedRegion - The selected region.
    * @param {string} defaultSubstationId - The default substation ID to select.
    */
-const populateSubstations = (selectedRegion, defaultSubstationId = null) => {
-  console.log("Populating substations for region:", selectedRegion);
-  console.log("Default substation ID:", defaultSubstationId);
-  
-  const ssDropdown = document.getElementById("ssDropdown");
-  ssDropdown.innerHTML = "";
+  const populateSubstations = (selectedRegion, defaultSubstationId = null) => {
+    // console.log("Populating substations for region:", selectedRegion);
+    // console.log("Default substation ID:", defaultSubstationId);
+    
+    const ssDropdown = document.getElementById("ssDropdown");
+    if (!ssDropdown) return; // Guard against null element
+    
+    ssDropdown.innerHTML = "";
 
-  const substations = data.filter((item) => item.REGION === selectedRegion);
-  console.log(`Found ${substations.length} substations for region ${selectedRegion}`);
+    const substations = data.filter((item) => item.REGION === selectedRegion);
+    // console.log(`Found ${substations.length} substations for region ${selectedRegion}`);
 
-  substations.forEach((substation, index) => {
-    const option = document.createElement("option");
-    option.value = JSON.stringify(substation);
-    option.text = `${index + 1}) ${substation.SS_ID}`;
-    ssDropdown.add(option);
-  });
-
-  // Convert both to strings for comparison to handle mixed types
-  let selectedSubstation;
-  if (defaultSubstationId) {
-    console.log("Looking for substation with ID:", defaultSubstationId);
-    selectedSubstation = substations.find((s) => 
-      String(s.SS_ID) === String(defaultSubstationId)
-    );
-    if (selectedSubstation) {
-      console.log("Found matching substation:", selectedSubstation);
-      ssDropdown.value = JSON.stringify(selectedSubstation);
-    }
-  }
-
-  if (!selectedSubstation && substations.length > 0) {
-    selectedSubstation = substations[0];
-  }
-
-  if (selectedSubstation) {
-    setSelectedSubstation(selectedSubstation);
-    updateMapCenter(
-      mapInstance,
-      selectedSubstation,
-      currentMarkers,
-      setCurrentMarkers
-    );
-    updateURL({
-      region: selectedRegion,
-      substationid: selectedSubstation.SS_ID,
+    substations.forEach((substation, index) => {
+      const option = document.createElement("option");
+      option.value = JSON.stringify(substation);
+      option.text = `${index + 1}) ${substation.SS_ID}`;
+      ssDropdown.add(option);
     });
-  }
-};
+
+    // Convert both to strings for comparison to handle mixed types
+    let selectedSubstation;
+    if (defaultSubstationId) {
+      // console.log("Looking for substation with ID:", defaultSubstationId);
+      selectedSubstation = substations.find((s) => 
+        String(s.SS_ID) === String(defaultSubstationId)
+      );
+      if (selectedSubstation) {
+        // console.log("Found matching substation:", selectedSubstation);
+        ssDropdown.value = JSON.stringify(selectedSubstation);
+      }
+    }
+
+    if (!selectedSubstation && substations.length > 0) {
+      selectedSubstation = substations[0];
+    }
+
+    if (selectedSubstation) {
+      setSelectedSubstation(selectedSubstation);
+      updateMapCenter(
+        mapInstance,
+        selectedSubstation,
+        currentMarkers,
+        setCurrentMarkers
+      );
+      updateURL({
+        region: selectedRegion,
+        substationid: selectedSubstation.SS_ID,
+      });
+    }
+  };
 
   /**
    * Populates the validation dropdown based on the selected region.
@@ -235,6 +262,8 @@ const populateSubstations = (selectedRegion, defaultSubstationId = null) => {
 
   const populateValidationDropdown = () => {
     const validationDropdown = document.getElementById("validationDropdown");
+    if (!validationDropdown) return; // Guard against null element
+    
     validationDropdown.innerHTML = "";
 
     // Randomly select 300 substations from all regions using the seeded random
@@ -289,7 +318,9 @@ const populateSubstations = (selectedRegion, defaultSubstationId = null) => {
       currentMarkers,
       setCurrentMarkers
     );
-    if (toggleLinesChecked) {
+    
+    // Only show transmission lines if the user is logged in
+    if (toggleLinesChecked && isUserLoggedIn) {
       toggleTransmissionLines(
         selectedSubstation.connected_tl_id,
         transmissionLinesLayer,
@@ -299,6 +330,7 @@ const populateSubstations = (selectedRegion, defaultSubstationId = null) => {
         setTransmissionLinesLayer
       );
     }
+    
     updateURL({
       region: selectedRegion,
       substationid: selectedSubstation.SS_ID,
@@ -311,6 +343,16 @@ const populateSubstations = (selectedRegion, defaultSubstationId = null) => {
    * @param {Event} event - The change event.
    */
   const handleToggleLines = (event) => {
+    if (!isUserLoggedIn) {
+      event.preventDefault();
+      // Reset the checkbox to its previous state
+      event.target.checked = toggleLinesChecked;
+      
+      // Display a message to the user
+      alert("Please log in to toggle transmission lines");
+      return;
+    }
+    
     const isChecked = event.target.checked;
     setToggleLinesChecked(isChecked);
     
@@ -337,11 +379,18 @@ const populateSubstations = (selectedRegion, defaultSubstationId = null) => {
    * @param {Event} event - The change event.
    */
   const handleToggleSubstationLabels = (event) => {
-    if (event.target.checked === true) {
-      setEditSubstationMarkers(true);
-    } else {
-      setEditSubstationMarkers(false);
+    if (!isUserLoggedIn) {
+      event.preventDefault();
+      // Reset the checkbox to its previous state
+      event.target.checked = !event.target.checked;
+      
+      // Display a message to the user
+      alert("Please log in to toggle substation labels");
+      return;
     }
+    
+    const isChecked = event.target.checked;
+    setEditSubstationMarkers(isChecked);
   };
 
   return (
@@ -352,23 +401,25 @@ const populateSubstations = (selectedRegion, defaultSubstationId = null) => {
         id="validationDropdown"
         onChange={handleSubstationChange}
       ></select>
-      <label>
+      <label className={!isUserLoggedIn ? "disabled-control" : ""}>
         <input 
           type="checkbox" 
           id="toggleLines" 
           onChange={handleToggleLines} 
           defaultChecked={true}
+          disabled={!isUserLoggedIn}
         />{" "}
-        Show Transmission Lines
+        Show Transmission Lines {!isUserLoggedIn && <span className="login-required">(Login Required)</span>}
       </label>
-      <label>
+      <label className={!isUserLoggedIn ? "disabled-control" : ""}>
         <input
           type="checkbox"
           id="toggleSubstationLabels"
           onChange={handleToggleSubstationLabels}
           defaultChecked={true}
+          disabled={!isUserLoggedIn}
         />{" "}
-        Add/Edit Substation Labels
+        Add/Edit Substation Labels {!isUserLoggedIn && <span className="login-required">(Login Required)</span>}
       </label>
       {/* Filter section */}
       <div className="filter-section">

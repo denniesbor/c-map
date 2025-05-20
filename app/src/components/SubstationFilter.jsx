@@ -6,7 +6,7 @@ const SubstationFilter = () => {
   const { filterType, setFilterType } = useContext(AppContext);
 
 const handleFilterChange = (value) => {
-  console.log("Filter changing to:", value); // Add this to debug
+  // console.log("Filter changing to:", value); // Add this to debug
   setFilterType(value);
 };
   

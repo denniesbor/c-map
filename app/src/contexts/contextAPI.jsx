@@ -51,7 +51,7 @@ export const ContextProvider = ({ children }) => {
   // Apply filtering when datasets or filter changes
   useEffect(() => {
     if (oldData && newData) {
-      console.log("Both datasets loaded - initial setup");
+      // console.log("Both datasets loaded - initial setup");
       // Don't filter here - just set loading status
       setLoading(false);
     } else if (oldData) {
@@ -66,7 +66,7 @@ export const ContextProvider = ({ children }) => {
   // Separate effect just for filtering when filterType changes
   useEffect(() => {
     if (oldData && newData) {
-      console.log("Applying filter:", filterType);
+      // console.log("Applying filter:", filterType);
       const filteredData = filterSubstations(oldData, newData, filterType);
       setData(filteredData);
     }

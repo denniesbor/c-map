@@ -112,6 +112,7 @@ let updatedMarkers = [];
 const MarkerComponent = () => {
   // Accessing state and functions from AppContext
   const {
+    data,
     mapInstance,
     selectedSubstation,
     markers,
@@ -187,7 +188,7 @@ const MarkerComponent = () => {
     }
     setTempMarkers([]);
     setSelectedMarker(null);
-  }, [selectedSubstation, editSubstationMarkers]);
+  }, [selectedSubstation, editSubstationMarkers, data]);
 
   // Handle single marker added
   useEffect(() => {

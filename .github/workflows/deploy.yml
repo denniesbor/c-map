@@ -32,23 +32,23 @@ jobs:
         with:
           node-version: "18"
           cache: "npm"
-          cache-dependency-path: ./package-lock.json
+          cache-dependency-path: ./app/package-lock.json
 
       - name: Install dependencies
         run: npm install
-        working-directory: .
+        working-directory: ./app
 
       - name: Build
         run: npm run build
         env:
           VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
-        working-directory: ./frontend
+        working-directory: ./app
 
       - name: Rename build output to docs
-        run: mv ./frontend/dist ./frontend/docs
+        run: mv ./app/dist ./app/docs
 
       - name: Verify build output
-        run: ls -la ./frontend/docs
+        run: ls -la ./app/docs
 
       - name: Setup Pages
         uses: actions/configure-pages@v3
@@ -56,7 +56,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4
         with:
-          path: ./frontend/docs
+          path: ./app/docs
 
       - name: Deploy to GitHub Pages
         id: deployment

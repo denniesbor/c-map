@@ -2,7 +2,7 @@ name: Deploy static content to GitHub Pages
 
 on:
   push:
-    branches: ["app-interface"]
+    branches: ['app-interface']
   workflow_dispatch:
 
 permissions:
@@ -11,56 +11,47 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: pages
   cancel-in-progress: true
 
 jobs:
   deploy:
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v3
+      url: ${{ steps.deploy.outputs.page_url }}
 
-      - name: Create .nojekyll file
-        run: touch .nojekyll
+    steps:
+      - uses: actions/checkout@v4
 
       - name: Set up Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: "18"
-          cache: "npm"
-          cache-dependency-path: ./app/package-lock.json
+          node-version: '18'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
 
       - name: Install dependencies
-        run: npm install
-        working-directory: ./app
+        run: npm ci
+        working-directory: app
 
       - name: Build
         run: npm run build
+        working-directory: app
         env:
           VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
-        working-directory: ./app
 
-      - name: Rename build output to docs
-        run: mv ./app/dist ./app/docs
+      - name: Prepare Pages artifact
+        run: |
+          mkdir -p site
+          mv app/dist/* site/
+          touch site/.nojekyll
 
-      - name: Verify build output
-        run: ls -la ./app/docs
+      - uses: actions/configure-pages@v5
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v5   
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v3
         with:
-          path: ./app/docs
+          path: site
 
-      - name: Deploy to GitHub Pages
-        id: deployment
+      - id: deploy
         uses: actions/deploy-pages@v4
-
-      - name: Output deployment URL
-        run: echo "Deployed to ${{ steps.deployment.outputs.page_url }}"

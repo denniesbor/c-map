@@ -1,4 +1,4 @@
-import React from "react";
+import PropTypes from "prop-types";
 
 const UserInfo = ({ user, handleLogout }) => {
   const capitalizeFirstName = (name) => {
@@ -18,6 +18,13 @@ const UserInfo = ({ user, handleLogout }) => {
       </button>
     </div>
   );
+};
+
+UserInfo.propTypes = {
+  user: PropTypes.shape({
+    username: PropTypes.string.isRequired,
+  }).isRequired,
+  handleLogout: PropTypes.func.isRequired,
 };
 
 export default UserInfo;

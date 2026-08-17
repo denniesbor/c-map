@@ -151,9 +151,9 @@ export function useMarkerUtils() {
 
   async function fetchMarkers(substationId, setMarkerMessage) {
     try {
-      const response = await axiosInstance.get(
-        `https://denniesbor.com/gis/markers/?substation=${substationId}`
-      );
+      const response = await axiosInstance.get("/gis/markers/", {
+        params: { substation: substationId },
+      });
 
       let markerData = response.data;
 

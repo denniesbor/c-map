@@ -1,5 +1,6 @@
-import React, { createContext, useState, useEffect } from "react";
-import axios from "axios";
+import { createContext, useEffect, useState } from "react";
+import PropTypes from "prop-types";
+
 import useFetchData from "../hooks/useFetchData";
 import { filterSubstations } from "../utils/substationFilter";
 
@@ -32,7 +33,14 @@ export const ContextProvider = ({ children }) => {
   const [currentMarkerKey, setCurrentMarkerKey] = useState(null);
   // Set temporary state for markers added to the map
   const [tempMarkers, setTempMarkers] = useState([]);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(() => {
+    try {
+      return Boolean(JSON.parse(localStorage.getItem("user"))?.access);
+    } catch {
+      localStorage.removeItem("user");
+      return false;
+    }
+  });
 
 
   const dataUrl =
@@ -71,18 +79,6 @@ export const ContextProvider = ({ children }) => {
       setData(filteredData);
     }
   }, [filterType, oldData, newData]);
-
-  // Keeping login check
-  useEffect(() => {
-    const checkLoginStatus = () => {
-      const token = JSON.parse(localStorage.getItem("user"))?.access;
-      setIsLoggedIn(!!token);
-    };
-
-    checkLoginStatus();
-  }, []);
-
-
   return (
     <AppContext.Provider
       value={{
@@ -132,6 +128,7 @@ export const ContextProvider = ({ children }) => {
         tempMarkers,
         setTempMarkers,
         isLoggedIn,
+        setIsLoggedIn,
         filterType,
         setFilterType,
       }}
@@ -139,4 +136,8 @@ export const ContextProvider = ({ children }) => {
       {children}
     </AppContext.Provider>
   );
+};
+
+ContextProvider.propTypes = {
+  children: PropTypes.node.isRequired,
 };

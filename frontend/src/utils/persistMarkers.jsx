@@ -3,12 +3,10 @@ import { getCurrentUser, getUserDetails } from "../services/authService";
 import axiosInstance from "../services/axiosInstance";
 import formatData from "./formatMarkers2GeoJSON";
 
-const VITE_API_URL = "https://denniesbor.com";
-
 async function saveMarkers(payload) {
   try {
     const response = await axiosInstance.post(
-      `${VITE_API_URL}/gis/bulk_update/update_markers/`,
+      "/gis/bulk_update/update_markers/",
       payload
     );
     console.log("Markers saved successfully:", response.data);

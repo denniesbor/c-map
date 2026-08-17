@@ -17,7 +17,9 @@ function App() {
         </>
       ) : (
         <div className="login-message">
-          <h2>Please log in to access the application</h2>
+          <p className="login-message-kicker">C-MAP workspace</p>
+          <h1>Power-system mapping in one focused workspace.</h1>
+          <p>Sign in above to review substations and manage map markers.</p>
         </div>
       )}
     </>

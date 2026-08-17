@@ -1,0 +1,53 @@
+x-backend-service: &backend-service
+  build: ./backend
+  image: mapping-backend:dev
+  env_file: backend/.env
+
+services:
+  db:
+    image: postgres:16-alpine
+    env_file: backend/.env
+    environment:
+      # The initdb shutdown checkpoint exceeds the 60 second default on
+      # this host's nearly full disk.
+      PGCTLTIMEOUT: "300"
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    <<: *backend-service
+    command: ["/srv/backend/.venv/bin/alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend:
+    <<: *backend-service
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/data:/srv/backend/data:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "/srv/backend/.venv/bin/python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  pgdata:

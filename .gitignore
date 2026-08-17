@@ -40,3 +40,24 @@ coverage
 
 # Misc
 .DS_Store
+# Backend (FastAPI port)
+backend/.venv/
+backend/.env
+backend/data/
+__pycache__/
+.pytest_cache/
+.venv/
+
+# Vite dependency cache
+.vite/
+
+# Local working records, not for the public repository
+/docs/
+/AGENTS.md
+CLAUDE.md
+.claude/
+
+# Data exports and database files
+*.dump
+*.sqlite3
+backups/

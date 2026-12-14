@@ -14,6 +14,8 @@ C-MAP is part of the
 [Coupled Space Weather Impact Model](https://github.com/denniesbor/C-SWIM)
 ecosystem.
 
+For the mapping method, see Bor, Oughton, Peters, et al. (2026) in *Space Weather*. For the national grid application, see Oughton, Bor, et al. (2026) in *AGU Advances*. [Mapping paper](https://doi.org/10.1029/2026SW005166) · [Grid impact paper](https://doi.org/10.1029/2026AV002367)
+
 ## Repository layout
 
 - `frontend/` contains the React and Vite interface.
@@ -191,25 +193,28 @@ C-SWIM application papers.
 ### Component-level mapping methodology
 
 ```bibtex
-@article{oughton_reproducible_2024,
-  title = {A {Reproducible} {Method} for {Mapping} {Electricity} {Transmission} {Infrastructure} for {Space} {Weather} {Risk} {Assessment}},
-  year = {2024},
-  doi = {10.48550/arXiv.2412.17685},
-  journal = {arXiv.org},
-  author = {Oughton, E. and Peters, Evan Alexander and Bor, Dennies and Rivera, Noah and Gaunt, C. T. and Weigel, Robert}
+@article{bor2026components,
+  author = {Bor, D. K. and Oughton, E. J. and Peters, E. A. and Rivera, N. and Gaunt, C. T. and Weigel, R. S. and Wiltberger, M.},
+  title = {Systematic Component-Level Characterization of Electricity Transmission Infrastructure for Space Weather Risk Assessment},
+  journal = {Space Weather},
+  year = {2026},
+  volume = {24},
+  pages = {e2026SW005166},
+  doi = {10.1029/2026SW005166}
 }
 ```
 
 ### C-SWIM framework
 
 ```bibtex
-@misc{oughton_major_2025b,
-  title = {Major {Space} {Weather} {Risks} {Identified} Via {Coupled} {Physics}-{Engineering}-{Economic} {Modeling}},
-  year = {2025},
-  doi = {10.48550/arXiv.2412.18032},
-  url = {https://arxiv.org/abs/2412.18032},
-  publisher = {arXiv},
-  author = {Oughton, Edward J. and Bor, Dennies K. and Weigel, Robert and Gaunt, C. Trevor and Dogan, Ridvan and Huang, Liling and Love, Jeffrey J. and Wiltberger, Michael}
+@article{oughton2026risks,
+  author = {Oughton, E. J. and Bor, D. K. and Weigel, R. S. and Gaunt, C. T. and Dogan, R. and Huang, L. and Love, J. J. and Wiltberger, M.},
+  title = {Major Space Weather Risks Identified via Coupled Physics-Engineering-Economic Modeling},
+  journal = {AGU Advances},
+  year = {2026},
+  volume = {7},
+  pages = {e2026AV002367},
+  doi = {10.1029/2026AV002367}
 }
 ```
 

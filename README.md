@@ -199,8 +199,10 @@ C-SWIM application papers.
   journal = {Space Weather},
   year = {2026},
   volume = {24},
+  number = {9},
   pages = {e2026SW005166},
-  doi = {10.1029/2026SW005166}
+  doi = {10.1029/2026SW005166},
+  url = {https://doi.org/10.1029/2026SW005166}
 }
 ```
 
@@ -213,8 +215,10 @@ C-SWIM application papers.
   journal = {AGU Advances},
   year = {2026},
   volume = {7},
+  number = {6},
   pages = {e2026AV002367},
-  doi = {10.1029/2026AV002367}
+  doi = {10.1029/2026AV002367},
+  url = {https://doi.org/10.1029/2026AV002367}
 }
 ```
 
@@ -230,6 +234,6 @@ C-SWIM application papers.
   doi = {10.1029/2025SW004758},
   url = {https://doi.org/10.1029/2025SW004758},
   journal = {Space Weather},
-  author = {Wilkerson, L. A. and Weigel, R. S. and Thomas, D. and Bor, D. and Oughton, Edward J. and Gaunt, C. T. and Balch, C. C. and Wiltberger, M. J. and Pulkkinen, A.}
+  author = {Wilkerson, L. A. and Weigel, R. S. and Thomas, D. and Bor, D. and Oughton, E. J. and Gaunt, C. T. and Balch, C. C. and Wiltberger, M. J. and Pulkkinen, A.}
 }
 ```
